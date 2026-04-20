@@ -41,7 +41,6 @@
             font-family: 'VT323', monospace; cursor: pointer; border-radius: 4px;
         }
         button.small:active { background: #0f0; color: #000; }
-
         .push-row {
             display: flex; align-items: center; justify-content: center;
             gap: 14px; margin: 12px 0;
@@ -224,7 +223,6 @@
     </div>
     <div class="info">Maintiens PUSH pour parler · HP coupe le son recu · A/V coupe le micro · appel/visio pour raccrocher</div>
 </div>
-
 <script>
 // ===================== MATRIX =====================
 const canvas = document.getElementById('matrix');
@@ -280,7 +278,8 @@ var mediaRecorder, audioChunks = [];
 var isHost = false, myId = "";
 var currentCall = null, pendingCall = null;
 var speakerMuted = false;
-var microMuted = false;  // pour le bouton A/V
+var microMuted = false;        // pour le bouton A/V
+var isVideoCall = false;        // pour l'appel entrant
 
 var statusEl = document.getElementById('status');
 var connectedListEl = document.getElementById('connectedList');
@@ -329,7 +328,20 @@ function openLightbox(src) { lightboxImg.src = src; lightbox.classList.add('open
 lightboxClose.addEventListener('click', function(){ lightbox.classList.remove('open'); });
 lightbox.addEventListener('click', function(e){ if (e.target === lightbox) lightbox.classList.remove('open'); });
 
-// ===================== HP =====================
+// ===================== MUTE MICRO (A/V) =====================
+function applyMicroMuteToStream(stream) {
+    if (!stream) return;
+    stream.getAudioTracks().forEach(track => { track.enabled = !microMuted; });
+}
+microMuteBtn.addEventListener('click', function() {
+    microMuted = !microMuted;
+    microMuteBtn.classList.toggle('active', microMuted);
+    if (microMuted) microMuteBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+    else microMuteBtn.innerHTML = 'A/V';
+    if (localStream) applyMicroMuteToStream(localStream);
+});
+
+// ===================== HAUT-PARLEUR =====================
 speakerLockBtn.addEventListener('click', function() {
     speakerMuted = !speakerMuted;
     speakerLockBtn.classList.toggle('active', speakerMuted);
@@ -341,20 +353,10 @@ speakerLockBtn.addEventListener('click', function() {
     }
 });
 
-// ===================== BOUTON A/V (mute micro) =====================
-microMuteBtn.addEventListener('click', function() {
-    microMuted = !microMuted;
-    microMuteBtn.classList.toggle('active', microMuted);
-    if (microMuted) microMuteBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
-    else microMuteBtn.innerHTML = 'A/V';
-    // Appliquer le mute sur le stream local si existant
-    if (localStream) {
-        localStream.getAudioTracks().forEach(track => { track.enabled = !microMuted; });
-    }
-});
-
 // ===================== P2P DATA =====================
-function broadcast(data, exceptConn) { connections.forEach(c => { if (c !== exceptConn && c.open) c.send(data); }); }
+function broadcast(data, exceptConn) {
+    connections.forEach(c => { if (c !== exceptConn && c.open) c.send(data); });
+}
 function addConnection(conn) {
     if (connections.find(c => c.peer === conn.peer)) return;
     connections.push(conn);
@@ -397,7 +399,7 @@ function addConnection(conn) {
     });
 }
 
-// ===================== REJOINDRE =====================
+// ===================== REJOINDRE (HOTE / CLIENT) =====================
 function joinRoom() {
     var room = document.getElementById('roomName').value.trim();
     if (!room) { statusEl.textContent = "Entre un code"; return; }
@@ -426,12 +428,11 @@ function joinRoom() {
 
 // ===================== TALKIE-WALKIE (PUSH) =====================
 async function startTalking() {
+    if (microMuted) { statusEl.textContent = "Micro muet (A/V)"; return; }
     if (connections.length === 0) { statusEl.textContent = "Personne connecte"; return; }
     if (!localStream || !localStream.getAudioTracks().length) {
-        try { localStream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+        try { localStream = await navigator.mediaDevices.getUserMedia({audio: true}); applyMicroMuteToStream(localStream); }
         catch(e) { statusEl.textContent = "Micro inaccessible"; return; }
-        // Appliquer l'état du mute micro
-        if (microMuted) localStream.getAudioTracks().forEach(t => t.enabled = false);
     }
     audioChunks = [];
     if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
@@ -460,16 +461,17 @@ talkBtn.addEventListener('pointerup', onRelease);
 talkBtn.addEventListener('pointerleave', onRelease);
 talkBtn.addEventListener('pointercancel', onRelease);
 
-// ===================== APPEL / VISIO =====================
+// ===================== APPEL / VISIO (FONCTIONNEL) =====================
 async function startCall(withVideo) {
     if (connections.length === 0) { statusEl.textContent = "Personne connecte"; return; }
-    if (currentCall) { statusEl.textContent = "Deja en appel"; return; }
+    if (currentCall) { hangupCurrentCall(); return; }
+    isVideoCall = withVideo;
     try {
         var stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo ? { facingMode: 'user' } : false });
         localStream = stream;
-        if (microMuted) localStream.getAudioTracks().forEach(t => t.enabled = false);
+        applyMicroMuteToStream(localStream);
         if (withVideo) { localVideo.srcObject = stream; videoPanel.style.display = 'block'; }
-        var call = peer.call(connections[0].peer, stream);
+        var call = peer.call(connections[0].peer, stream, { metadata: { video: withVideo } });
         setupCallHandlers(call, withVideo);
         currentCall = call;
         statusEl.textContent = withVideo ? "Visio en cours..." : "Appel en cours...";
@@ -477,8 +479,9 @@ async function startCall(withVideo) {
 }
 function handleIncomingCall(call) {
     pendingCall = call;
-    var isVideo = false; // on ne peut pas savoir sans metadata, on laisse l'utilisateur décider ? On va juste afficher appel
-    callPopupTitle.textContent = "APPEL ENTRANT";
+    var isVideo = (call.metadata && call.metadata.video) || false;
+    isVideoCall = isVideo;
+    callPopupTitle.textContent = isVideo ? "VISIO ENTRANT" : "APPEL ENTRANT";
     callPopupSender.textContent = "De : " + call.peer.substring(0,14);
     callPopup.classList.add('open');
     playCallRing();
@@ -488,20 +491,22 @@ callAcceptBtn.addEventListener('click', async function() {
     if (!pendingCall) return;
     var call = pendingCall; pendingCall = null;
     try {
-        var stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); // par défaut audio seulement
+        var stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideoCall });
         localStream = stream;
-        if (microMuted) localStream.getAudioTracks().forEach(t => t.enabled = false);
+        applyMicroMuteToStream(localStream);
         call.answer(stream);
-        setupCallHandlers(call, false);
+        setupCallHandlers(call, isVideoCall);
         currentCall = call;
         statusEl.textContent = "En communication";
-    } catch(e) { statusEl.textContent = "Micro inaccessible"; console.error(e); }
+        if (isVideoCall) videoPanel.style.display = 'block';
+    } catch(e) { statusEl.textContent = "Micro/caméra inaccessible"; console.error(e); }
 });
 callRejectBtn.addEventListener('click', function() { callPopup.classList.remove('open'); if (pendingCall) { pendingCall.close(); pendingCall = null; } });
 function setupCallHandlers(call, withVideo) {
     call.on('stream', function(remoteStream) {
         remoteVideo.srcObject = remoteStream;
-        if (withVideo) { videoPanel.style.display = 'block'; if (localStream) localVideo.srcObject = localStream; }
+        if (withVideo && localStream) localVideo.srcObject = localStream;
+        if (withVideo) videoPanel.style.display = 'block';
         statusEl.textContent = withVideo ? "Visio active" : "En communication";
     });
     call.on('close', function() { cleanupCall(); });
@@ -512,14 +517,19 @@ function cleanupCall() {
     if (currentCall) currentCall = null;
     remoteVideo.srcObject = null; localVideo.srcObject = null;
     videoPanel.style.display = 'none';
-    if (localStream && !localStream.getAudioTracks().length) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    if (localStream && !localStream.getVideoTracks().length) { // on garde le stream audio si c'était juste pour le talkie
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+    } else if (localStream && localStream.getVideoTracks().length) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+    }
     statusEl.textContent = connections.length ? connections.length + " connecte(s)" : "Seul";
 }
-// Les boutons appel/vidéo servent à raccrocher si un appel est actif, sinon à lancer
-callAudioBtn.addEventListener('click', function() { if (currentCall) hangupCurrentCall(); else startCall(false); });
-callVideoBtn.addEventListener('click', function() { if (currentCall) hangupCurrentCall(); else startCall(true); });
+callAudioBtn.addEventListener('click', function() { startCall(false); });
+callVideoBtn.addEventListener('click', function() { startCall(true); });
 
-// ===================== SMS =====================
+// ===================== MESSAGERIE =====================
 function sendTextMessage(content) {
     if (!content.trim()) return;
     if (connections.length === 0) { addMessageToChat("Personne connectee", "Systeme"); return; }
@@ -553,6 +563,7 @@ fileInput.addEventListener('change', function() {
     fileInput.value = '';
 });
 
+// ===================== NETTOYAGE =====================
 window.joinRoom = joinRoom;
 window.openLightbox = openLightbox;
 window.addEventListener('beforeunload', function() { if (localStream) localStream.getTracks().forEach(t => t.stop()); if (peer) peer.destroy(); });
