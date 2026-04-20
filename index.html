@@ -224,11 +224,12 @@
     <div class="info">Maintiens PUSH pour parler · HP coupe le son recu · A/V coupe le micro · appel/visio pour raccrocher</div>
 </div>
 <script>
-// ===================== MATRIX =====================
+// ===================== MATRIX (caractères mélangés universels) =====================
 const canvas = document.getElementById('matrix');
 const ctx = canvas.getContext('2d');
 let width, height, columns, drops;
-const chars = "ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ01";
+// Mélange de lettres latines (maj/min), chiffres, symboles, et quelques katakana pour le style
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+[]{};:<>?,./\\|'\"`~ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ";
 function resizeMatrix() {
     width = window.innerWidth; height = window.innerHeight;
     canvas.width = width; canvas.height = height;
@@ -278,8 +279,8 @@ var mediaRecorder, audioChunks = [];
 var isHost = false, myId = "";
 var currentCall = null, pendingCall = null;
 var speakerMuted = false;
-var microMuted = false;        // pour le bouton A/V
-var isVideoCall = false;        // pour l'appel entrant
+var microMuted = false;
+var isVideoCall = false;
 
 var statusEl = document.getElementById('status');
 var connectedListEl = document.getElementById('connectedList');
@@ -328,7 +329,7 @@ function openLightbox(src) { lightboxImg.src = src; lightbox.classList.add('open
 lightboxClose.addEventListener('click', function(){ lightbox.classList.remove('open'); });
 lightbox.addEventListener('click', function(e){ if (e.target === lightbox) lightbox.classList.remove('open'); });
 
-// ===================== MUTE MICRO (A/V) =====================
+// ===================== MUTE MICRO =====================
 function applyMicroMuteToStream(stream) {
     if (!stream) return;
     stream.getAudioTracks().forEach(track => { track.enabled = !microMuted; });
@@ -399,7 +400,7 @@ function addConnection(conn) {
     });
 }
 
-// ===================== REJOINDRE (HOTE / CLIENT) =====================
+// ===================== REJOINDRE =====================
 function joinRoom() {
     var room = document.getElementById('roomName').value.trim();
     if (!room) { statusEl.textContent = "Entre un code"; return; }
@@ -426,7 +427,7 @@ function joinRoom() {
     });
 }
 
-// ===================== TALKIE-WALKIE (PUSH) =====================
+// ===================== TALKIE-WALKIE =====================
 async function startTalking() {
     if (microMuted) { statusEl.textContent = "Micro muet (A/V)"; return; }
     if (connections.length === 0) { statusEl.textContent = "Personne connecte"; return; }
@@ -461,7 +462,7 @@ talkBtn.addEventListener('pointerup', onRelease);
 talkBtn.addEventListener('pointerleave', onRelease);
 talkBtn.addEventListener('pointercancel', onRelease);
 
-// ===================== APPEL / VISIO (FONCTIONNEL) =====================
+// ===================== APPEL / VISIO =====================
 async function startCall(withVideo) {
     if (connections.length === 0) { statusEl.textContent = "Personne connecte"; return; }
     if (currentCall) { hangupCurrentCall(); return; }
@@ -517,7 +518,7 @@ function cleanupCall() {
     if (currentCall) currentCall = null;
     remoteVideo.srcObject = null; localVideo.srcObject = null;
     videoPanel.style.display = 'none';
-    if (localStream && !localStream.getVideoTracks().length) { // on garde le stream audio si c'était juste pour le talkie
+    if (localStream && !localStream.getVideoTracks().length) {
         localStream.getTracks().forEach(t => t.stop());
         localStream = null;
     } else if (localStream && localStream.getVideoTracks().length) {
@@ -563,7 +564,6 @@ fileInput.addEventListener('change', function() {
     fileInput.value = '';
 });
 
-// ===================== NETTOYAGE =====================
 window.joinRoom = joinRoom;
 window.openLightbox = openLightbox;
 window.addEventListener('beforeunload', function() { if (localStream) localStream.getTracks().forEach(t => t.stop()); if (peer) peer.destroy(); });
