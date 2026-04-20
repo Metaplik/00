@@ -4,70 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CRYPT</title>
-    <!-- FontAwesome pour les icônes vectorielles -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
         body {
-            overflow: hidden;
-            background: #000;
-            color: #0f0;
-            font-family: 'VT323', monospace;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            padding: 12px;
+            overflow: hidden; background: #000; color: #0f0;
+            font-family: 'VT323', monospace; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            position: relative; padding: 12px;
         }
-
         #matrix {
             position: absolute; top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 1; display: block;
+            width: 100%; height: 100%; z-index: 1; display: block;
         }
-
         .overlay {
             position: relative; z-index: 2;
             width: 100%; max-width: 420px;
             background: rgba(10,10,10,0.93);
-            border: 3px solid #0f0;
-            border-radius: 16px;
+            border: 3px solid #0f0; border-radius: 16px;
             padding: 16px 14px;
             box-shadow: 0 0 25px rgba(0,255,0,0.4);
-            text-align: center;
-            max-height: 96vh;
-            overflow-y: auto;
+            text-align: center; max-height: 96vh; overflow-y: auto;
         }
-
         h1 { font-size: 34px; margin-bottom: 6px; letter-spacing: 2px; }
-
         input[type=text] {
             width: 100%; padding: 10px; margin: 8px 0;
             background: #111; border: 2px solid #0f0;
             color: #0f0; font-size: 20px; text-align: center;
             font-family: 'VT323', monospace; border-radius: 4px;
         }
-
         button.small {
             background: #111; color: #0f0; border: 2px solid #0f0;
-            padding: 8px 16px; margin: 4px;
-            font-size: 18px; font-family: 'VT323', monospace; cursor: pointer;
-            border-radius: 4px;
+            padding: 8px 16px; margin: 4px; font-size: 18px;
+            font-family: 'VT323', monospace; cursor: pointer; border-radius: 4px;
         }
         button.small:active { background: #0f0; color: #000; }
 
-        /* ===== ZONE PUSH + CADENAS ===== */
         .push-row {
             display: flex; align-items: center; justify-content: center;
             gap: 14px; margin: 12px 0;
         }
-
-        /* Boutons cercles (HP et A/V) */
         .circle-btn {
             width: 56px; height: 56px; border-radius: 50%;
             background: #0a1a0a; border: 2px solid #0f0;
@@ -80,12 +58,8 @@
             background: #2a0a0a; border-color: #f00; color: #f00;
             box-shadow: 0 0 10px rgba(255,0,0,0.6);
         }
-        .circle-btn.disabled {
-            opacity: 0.4; pointer-events: none; filter: grayscale(0.2);
-        }
         .circle-btn:active { transform: scale(0.95); }
 
-        /* Bouton PUSH */
         #talkBtn {
             width: 180px; height: 88px; margin: 0;
             background: rgba(155,0,255,0.78); border: none; border-radius: 12px;
@@ -109,7 +83,6 @@
             background: rgba(0,255,0,0.85); transform: scale(0.96); box-shadow: 0 0 25px #0f0;
         }
 
-        /* Boutons appel / visio (cercles avec icônes) */
         .action-bar {
             display: flex; justify-content: center; gap: 20px;
             margin: 8px 0; flex-wrap: wrap;
@@ -123,11 +96,7 @@
             box-shadow: 0 0 8px rgba(0,255,0,0.3);
         }
         .action-circle:active { background: #0f0; color: #000; transform: scale(0.95); }
-        .action-circle.disabled {
-            opacity: 0.4; pointer-events: none; filter: grayscale(0.3);
-        }
 
-        /* Vidéo */
         #videoPanel {
             display: none; margin: 8px 0;
             border: 2px solid #0f0; border-radius: 10px;
@@ -143,16 +112,12 @@
             position: absolute; top: 6px; left: 8px;
             font-size: 14px; color: #0f0; text-shadow: 0 0 4px #0f0;
         }
-
         #status { font-size: 20px; min-height: 40px; margin-top: 6px; }
-
         .connected-list {
             background: #111; border: 2px solid #0f0;
             padding: 6px; max-height: 80px; overflow-y: auto;
             font-size: 16px; text-align: left; margin: 6px 0; border-radius: 4px;
         }
-
-        /* Chat */
         .messaging-area { margin-top: 12px; border-top: 1px solid #2a8f2a; padding-top: 10px; }
         .chat-title { font-size: 18px; text-align: left; margin-bottom: 6px; }
         .messages-box {
@@ -171,7 +136,6 @@
         .msg-time { font-size: 10px; text-align: right; margin-top: 3px; opacity: 0.6; }
         .msg-media img { max-width: 100%; border-radius: 8px; margin-top: 4px; cursor: pointer; border: 1px solid #0f0; }
         .msg-media video { max-width: 100%; border-radius: 8px; margin-top: 4px; border: 1px solid #0f0; }
-
         .chat-input-row { display: flex; gap: 6px; margin-top: 4px; align-items: center; }
         .chat-input-row input {
             flex: 1; margin: 0; padding: 8px 12px; font-size: 16px;
@@ -186,8 +150,6 @@
         .chat-input-row button:active { background: #0f0; color: #000; }
         #mediaPickerBtn { font-size: 18px; padding: 0 12px; }
         #fileInput { display: none; }
-
-        /* Lightbox */
         #lightbox {
             display: none; position: fixed; inset: 0;
             background: rgba(0,0,0,0.92); z-index: 9999;
@@ -199,8 +161,6 @@
             position: absolute; top: 16px; right: 20px;
             font-size: 36px; color: #0f0; cursor: pointer; font-family: 'VT323', monospace;
         }
-
-        /* Popup appel */
         #callPopup {
             display: none; position: fixed; inset: 0; z-index: 8888;
             background: rgba(0,0,0,0.85); justify-content: center; align-items: center;
@@ -226,75 +186,43 @@
             padding: 10px 24px; border-radius: 8px; cursor: pointer;
         }
         .call-reject:hover { background: rgba(255,0,0,0.15); }
-
         .info { font-size: 13px; color: #0a0; margin-top: 10px; }
-
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { background: #0f0; border-radius: 2px; }
     </style>
 </head>
 <body>
-
 <canvas id="matrix"></canvas>
-
-<div id="lightbox">
-    <span id="lightbox-close">X</span>
-    <img id="lightbox-img" src="" alt="photo">
-</div>
-
-<div id="callPopup">
-    <div class="call-box">
-        <h2 id="callPopupTitle">APPEL ENTRANT</h2>
-        <p id="callPopupSender">De : ???</p>
-        <div class="call-actions">
-            <button class="call-accept" id="callAcceptBtn">ACCEPTER</button>
-            <button class="call-reject" id="callRejectBtn">REFUSER</button>
-        </div>
-    </div>
-</div>
-
+<div id="lightbox"><span id="lightbox-close">X</span><img id="lightbox-img" src="" alt="photo"></div>
+<div id="callPopup"><div class="call-box"><h2 id="callPopupTitle">APPEL ENTRANT</h2><p id="callPopupSender">De : ???</p><div class="call-actions"><button class="call-accept" id="callAcceptBtn">ACCEPTER</button><button class="call-reject" id="callRejectBtn">REFUSER</button></div></div></div>
 <div class="overlay">
     <h1>CRYPT</h1>
-
     <input type="text" id="roomName" placeholder="Code">
     <button onclick="joinRoom()" class="small">REJOINDRE</button>
-
     <div style="margin-top:6px;text-align:left;font-size:16px;">Connectes :</div>
     <div id="connectedList" class="connected-list">Aucun</div>
-
     <div class="push-row">
         <button class="circle-btn" id="speakerLockBtn">HP</button>
         <button id="talkBtn">PUSH</button>
-        <button class="circle-btn disabled" id="hangupBtn">A/V</button>
+        <button class="circle-btn" id="microMuteBtn">A/V</button>
     </div>
-
     <div class="action-bar">
         <div class="action-circle" id="callAudioBtn"><i class="fas fa-phone"></i></div>
         <div class="action-circle" id="callVideoBtn"><i class="fas fa-video"></i></div>
     </div>
-
-    <div id="videoPanel">
-        <video id="remoteVideo" autoplay playsinline></video>
-        <video id="localVideo" autoplay playsinline muted></video>
-        <div class="video-label">LIVE</div>
-    </div>
-
+    <div id="videoPanel"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video><div class="video-label">LIVE</div></div>
     <div id="status">Pret</div>
-
     <div class="messaging-area">
         <div class="chat-title">Messages</div>
         <div id="messagesBox" class="messages-box"></div>
         <div class="chat-input-row">
-            <button id="mediaPickerBtn" title="Envoyer photo/video"><i class="fas fa-paperclip"></i></button>
+            <button id="mediaPickerBtn"><i class="fas fa-paperclip"></i></button>
             <input type="file" id="fileInput" accept="image/*,video/*">
             <input type="text" id="smsInput" placeholder="Message..." maxlength="300">
             <button id="sendSmsBtn"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
-
-    <div class="info">
-        Maintiens PUSH pour parler · HP coupe le son recu · appel audio · visio · piece jointe photo/video
-    </div>
+    <div class="info">Maintiens PUSH pour parler · HP coupe le son recu · A/V coupe le micro · appel/visio pour raccrocher</div>
 </div>
 
 <script>
@@ -303,7 +231,6 @@ const canvas = document.getElementById('matrix');
 const ctx = canvas.getContext('2d');
 let width, height, columns, drops;
 const chars = "ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ01";
-
 function resizeMatrix() {
     width = window.innerWidth; height = window.innerHeight;
     canvas.width = width; canvas.height = height;
@@ -353,105 +280,86 @@ var mediaRecorder, audioChunks = [];
 var isHost = false, myId = "";
 var currentCall = null, pendingCall = null;
 var speakerMuted = false;
+var microMuted = false;  // pour le bouton A/V
 
-var statusEl        = document.getElementById('status');
+var statusEl = document.getElementById('status');
 var connectedListEl = document.getElementById('connectedList');
-var talkBtn         = document.getElementById('talkBtn');
-var messagesBox     = document.getElementById('messagesBox');
-var smsInput        = document.getElementById('smsInput');
-var sendSmsBtn      = document.getElementById('sendSmsBtn');
-var callAudioBtn    = document.getElementById('callAudioBtn');
-var callVideoBtn    = document.getElementById('callVideoBtn');
-var videoPanel      = document.getElementById('videoPanel');
-var remoteVideo     = document.getElementById('remoteVideo');
-var localVideo      = document.getElementById('localVideo');
-var fileInput       = document.getElementById('fileInput');
-var mediaPickerBtn  = document.getElementById('mediaPickerBtn');
-var callPopup       = document.getElementById('callPopup');
-var callAcceptBtn   = document.getElementById('callAcceptBtn');
-var callRejectBtn   = document.getElementById('callRejectBtn');
-var callPopupTitle  = document.getElementById('callPopupTitle');
+var talkBtn = document.getElementById('talkBtn');
+var messagesBox = document.getElementById('messagesBox');
+var smsInput = document.getElementById('smsInput');
+var sendSmsBtn = document.getElementById('sendSmsBtn');
+var callAudioBtn = document.getElementById('callAudioBtn');
+var callVideoBtn = document.getElementById('callVideoBtn');
+var videoPanel = document.getElementById('videoPanel');
+var remoteVideo = document.getElementById('remoteVideo');
+var localVideo = document.getElementById('localVideo');
+var fileInput = document.getElementById('fileInput');
+var mediaPickerBtn = document.getElementById('mediaPickerBtn');
+var callPopup = document.getElementById('callPopup');
+var callAcceptBtn = document.getElementById('callAcceptBtn');
+var callRejectBtn = document.getElementById('callRejectBtn');
+var callPopupTitle = document.getElementById('callPopupTitle');
 var callPopupSender = document.getElementById('callPopupSender');
-var lightbox        = document.getElementById('lightbox');
-var lightboxImg     = document.getElementById('lightbox-img');
-var lightboxClose   = document.getElementById('lightbox-close');
-var speakerLockBtn  = document.getElementById('speakerLockBtn');
-var hangupBtn       = document.getElementById('hangupBtn');
+var lightbox = document.getElementById('lightbox');
+var lightboxImg = document.getElementById('lightbox-img');
+var lightboxClose = document.getElementById('lightbox-close');
+var speakerLockBtn = document.getElementById('speakerLockBtn');
+var microMuteBtn = document.getElementById('microMuteBtn');
 
 // ===================== UI =====================
 function updateList() {
-    if (connections.length === 0) {
-        connectedListEl.innerHTML = "Aucun";
-    } else {
-        connectedListEl.innerHTML = connections.map(function(c){ return '> ' + c.peer.substring(0,14); }).join('<br>');
-    }
+    if (connections.length === 0) connectedListEl.innerHTML = "Aucun";
+    else connectedListEl.innerHTML = connections.map(c => '> ' + c.peer.substring(0,14)).join('<br>');
 }
-
-function escapeHtml(str) {
-    return str.replace(/[&<>]/g, function(m) {
-        if (m === '&') return '&amp;';
-        if (m === '<') return '&lt;';
-        if (m === '>') return '&gt;';
-        return m;
-    });
-}
-
+function escapeHtml(str) { return str.replace(/[&<>]/g, function(m) { if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
 function addMessageToChat(content, sender, isOwn, type) {
-    isOwn = isOwn || false;
-    type = type || 'text';
+    isOwn = isOwn || false; type = type || 'text';
     var time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     var msgDiv = document.createElement('div');
     msgDiv.classList.add('msg-bubble', isOwn ? 'msg-right' : 'msg-left');
     var bodyHtml = '';
-    if (type === 'text') {
-        bodyHtml = '<div>' + escapeHtml(content) + '</div>';
-    } else if (type === 'image') {
-        bodyHtml = '<div class="msg-media"><img src="' + content + '" alt="photo" onclick="openLightbox(this.src)"></div>';
-    } else if (type === 'video') {
-        bodyHtml = '<div class="msg-media"><video src="' + content + '" controls playsinline></video></div>';
-    }
+    if (type === 'text') bodyHtml = '<div>' + escapeHtml(content) + '</div>';
+    else if (type === 'image') bodyHtml = '<div class="msg-media"><img src="' + content + '" alt="photo" onclick="openLightbox(this.src)"></div>';
+    else if (type === 'video') bodyHtml = '<div class="msg-media"><video src="' + content + '" controls playsinline></video></div>';
     msgDiv.innerHTML = '<div class="msg-sender">' + (isOwn ? 'Moi' : escapeHtml(sender)) + '</div>' + bodyHtml + '<div class="msg-time">' + time + '</div>';
     messagesBox.appendChild(msgDiv);
     msgDiv.scrollIntoView({behavior:'smooth', block:'end'});
 }
-
-function openLightbox(src) {
-    lightboxImg.src = src;
-    lightbox.classList.add('open');
-}
+function openLightbox(src) { lightboxImg.src = src; lightbox.classList.add('open'); }
 lightboxClose.addEventListener('click', function(){ lightbox.classList.remove('open'); });
 lightbox.addEventListener('click', function(e){ if (e.target === lightbox) lightbox.classList.remove('open'); });
 
-// ===================== CADENAS HP =====================
+// ===================== HP =====================
 speakerLockBtn.addEventListener('click', function() {
     speakerMuted = !speakerMuted;
-    if (speakerMuted) {
-        speakerLockBtn.classList.add('active');
-        speakerLockBtn.textContent = 'OFF';
-    } else {
-        speakerLockBtn.classList.remove('active');
-        speakerLockBtn.textContent = 'HP';
-    }
+    speakerLockBtn.classList.toggle('active', speakerMuted);
+    speakerLockBtn.textContent = speakerMuted ? 'OFF' : 'HP';
     if (connections.length > 0) {
         var payload = { type: 'speaker-muted', muted: speakerMuted, senderId: myId };
-        if (isHost) { broadcast(payload); }
-        else if (connections[0] && connections[0].open) { connections[0].send(payload); }
+        if (isHost) broadcast(payload);
+        else if (connections[0] && connections[0].open) connections[0].send(payload);
+    }
+});
+
+// ===================== BOUTON A/V (mute micro) =====================
+microMuteBtn.addEventListener('click', function() {
+    microMuted = !microMuted;
+    microMuteBtn.classList.toggle('active', microMuted);
+    if (microMuted) microMuteBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+    else microMuteBtn.innerHTML = 'A/V';
+    // Appliquer le mute sur le stream local si existant
+    if (localStream) {
+        localStream.getAudioTracks().forEach(track => { track.enabled = !microMuted; });
     }
 });
 
 // ===================== P2P DATA =====================
-function broadcast(data, exceptConn) {
-    connections.forEach(function(c) {
-        if (c !== exceptConn && c.open) c.send(data);
-    });
-}
-
+function broadcast(data, exceptConn) { connections.forEach(c => { if (c !== exceptConn && c.open) c.send(data); }); }
 function addConnection(conn) {
-    if (connections.find(function(c){ return c.peer === conn.peer; })) return;
+    if (connections.find(c => c.peer === conn.peer)) return;
     connections.push(conn);
     updateList();
     statusEl.textContent = connections.length + " connecte" + (connections.length > 1 ? "s" : "");
-
     conn.on('data', function(data) {
         if (data.type === 'audio' && data.blob) {
             if (!speakerMuted) {
@@ -482,9 +390,8 @@ function addConnection(conn) {
             if (isHost) broadcast(data, conn);
         }
     });
-
     conn.on('close', function() {
-        connections = connections.filter(function(c){ return c !== conn; });
+        connections = connections.filter(c => c !== conn);
         updateList();
         statusEl.textContent = connections.length ? connections.length + " connecte(s)" : "Seul";
     });
@@ -495,52 +402,36 @@ function joinRoom() {
     var room = document.getElementById('roomName').value.trim();
     if (!room) { statusEl.textContent = "Entre un code"; return; }
     if (peer) {
-        connections.forEach(function(c){ try { c.close(); } catch(e){} });
+        connections.forEach(c => { try { c.close(); } catch(e){} });
         peer.destroy(); connections = [];
-        if (localStream) { localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
+        if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
     }
     statusEl.textContent = "Connexion...";
-    peer = new Peer(room, {
-        debug: 0,
-        config: { iceServers: [
-            { urls: "stun:stun.l.google.com:19302" },
-            { urls: "stun:stun1.l.google.com:19302" }
-        ]}
-    });
-    peer.on('open', function(id) {
-        myId = id; isHost = true;
-        statusEl.textContent = 'Hote - Code "' + room + '"';
-        updateList();
-    });
+    peer = new Peer(room, { debug: 0, config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] } });
+    peer.on('open', function(id) { myId = id; isHost = true; statusEl.textContent = 'Hote - Code "' + room + '"'; updateList(); });
     peer.on('connection', function(conn) { addConnection(conn); });
     peer.on('call', function(call) { handleIncomingCall(call); });
     peer.on('error', function(err) {
         if (err.type === 'unavailable-id') {
             statusEl.textContent = "Code pris > mode client";
             var clientId = room + '_' + Math.random().toString(36).substr(2,6);
-            var newPeer = new Peer(clientId, { debug: 0, config: { iceServers: [{ urls:"stun:stun.l.google.com:19302" }] }});
-            newPeer.on('open', function(id) {
-                myId = id; isHost = false;
-                var connToHost = newPeer.connect(room);
-                addConnection(connToHost);
-                statusEl.textContent = 'Client - "' + room + '"';
-                peer = newPeer;
-            });
+            var newPeer = new Peer(clientId, { debug: 0, config: { iceServers: [{ urls:"stun:stun.l.google.com:19302" }] } });
+            newPeer.on('open', function(id) { myId = id; isHost = false; var connToHost = newPeer.connect(room); addConnection(connToHost); statusEl.textContent = 'Client - "' + room + '"'; peer = newPeer; });
             newPeer.on('call', function(call) { handleIncomingCall(call); });
             newPeer.on('error', function() { statusEl.textContent = "Erreur connexion"; });
             peer = newPeer;
-        } else {
-            statusEl.textContent = "Erreur : " + err.type;
-        }
+        } else { statusEl.textContent = "Erreur : " + err.type; }
     });
 }
 
-// ===================== TALKIE-WALKIE =====================
+// ===================== TALKIE-WALKIE (PUSH) =====================
 async function startTalking() {
     if (connections.length === 0) { statusEl.textContent = "Personne connecte"; return; }
     if (!localStream || !localStream.getAudioTracks().length) {
         try { localStream = await navigator.mediaDevices.getUserMedia({audio: true}); }
         catch(e) { statusEl.textContent = "Micro inaccessible"; return; }
+        // Appliquer l'état du mute micro
+        if (microMuted) localStream.getAudioTracks().forEach(t => t.enabled = false);
     }
     audioChunks = [];
     if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
@@ -549,31 +440,21 @@ async function startTalking() {
     mediaRecorder.start(100);
     playTalkieStart();
 }
-
 function stopTalking() {
     if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
     mediaRecorder.onstop = function() {
         if (audioChunks.length === 0) return;
         var blob = new Blob(audioChunks, {type:'audio/webm'});
-        connections.forEach(function(conn) { if (conn.open) conn.send({type:'audio', blob:blob}); });
+        connections.forEach(conn => { if (conn.open) conn.send({type:'audio', blob:blob}); });
         statusEl.textContent = "Envoye";
         playTalkieEnd();
-        setTimeout(function() {
-            statusEl.textContent = connections.length ? connections.length + " connecte(s)" : "Seul";
-        }, 800);
+        setTimeout(() => { statusEl.textContent = connections.length ? connections.length + " connecte(s)" : "Seul"; }, 800);
     };
     mediaRecorder.stop();
 }
-
 var pressing = false;
-function onPress(e) {
-    e.preventDefault();
-    if (!pressing) { pressing = true; startTalking(); }
-}
-function onRelease(e) {
-    e.preventDefault();
-    if (pressing) { pressing = false; stopTalking(); }
-}
+function onPress(e) { e.preventDefault(); if (!pressing) { pressing = true; startTalking(); } }
+function onRelease(e) { e.preventDefault(); if (pressing) { pressing = false; stopTalking(); } }
 talkBtn.addEventListener('pointerdown', onPress);
 talkBtn.addEventListener('pointerup', onRelease);
 talkBtn.addEventListener('pointerleave', onRelease);
@@ -584,122 +465,59 @@ async function startCall(withVideo) {
     if (connections.length === 0) { statusEl.textContent = "Personne connecte"; return; }
     if (currentCall) { statusEl.textContent = "Deja en appel"; return; }
     try {
-        var stream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: withVideo ? { facingMode: 'user' } : false
-        });
+        var stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo ? { facingMode: 'user' } : false });
         localStream = stream;
-        if (withVideo) { 
-            localVideo.srcObject = stream; 
-            videoPanel.style.display = 'block';
-        }
-        var call = peer.call(connections[0].peer, stream, { metadata: { video: withVideo } });
+        if (microMuted) localStream.getAudioTracks().forEach(t => t.enabled = false);
+        if (withVideo) { localVideo.srcObject = stream; videoPanel.style.display = 'block'; }
+        var call = peer.call(connections[0].peer, stream);
         setupCallHandlers(call, withVideo);
         currentCall = call;
         statusEl.textContent = withVideo ? "Visio en cours..." : "Appel en cours...";
-        // Désactiver les boutons d'appel
-        callAudioBtn.classList.add('disabled');
-        callVideoBtn.classList.add('disabled');
-        // Activer le bouton A/V (raccrocher)
-        hangupBtn.classList.remove('disabled');
-        hangupBtn.classList.add('active');
-        hangupBtn.innerHTML = '<i class="fas fa-lock"></i>';
-    } catch(e) {
-        statusEl.textContent = "Camera/micro inaccessible";
-        console.error(e);
-    }
+    } catch(e) { statusEl.textContent = "Camera/micro inaccessible"; console.error(e); }
 }
-
 function handleIncomingCall(call) {
-    const isVideo = call.metadata && call.metadata.video === true;
-    pendingCall = { call: call, isVideo: isVideo };
-    callPopupTitle.textContent = isVideo ? "VISIO ENTRANT" : "APPEL ENTRANT";
-    callPopupSender.textContent = "De : " + call.peer.substring(0, 14);
+    pendingCall = call;
+    var isVideo = false; // on ne peut pas savoir sans metadata, on laisse l'utilisateur décider ? On va juste afficher appel
+    callPopupTitle.textContent = "APPEL ENTRANT";
+    callPopupSender.textContent = "De : " + call.peer.substring(0,14);
     callPopup.classList.add('open');
     playCallRing();
 }
-
 callAcceptBtn.addEventListener('click', async function() {
     callPopup.classList.remove('open');
     if (!pendingCall) return;
-    const callObj = pendingCall.call;
-    const isVideo = pendingCall.isVideo;
-    pendingCall = null;
+    var call = pendingCall; pendingCall = null;
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+        var stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); // par défaut audio seulement
         localStream = stream;
-        callObj.answer(stream);
-        setupCallHandlers(callObj, isVideo);
-        currentCall = callObj;
-        if (isVideo) {
-            localVideo.srcObject = stream;
-            videoPanel.style.display = 'block';
-        }
+        if (microMuted) localStream.getAudioTracks().forEach(t => t.enabled = false);
+        call.answer(stream);
+        setupCallHandlers(call, false);
+        currentCall = call;
         statusEl.textContent = "En communication";
-        callAudioBtn.classList.add('disabled');
-        callVideoBtn.classList.add('disabled');
-        hangupBtn.classList.remove('disabled');
-        hangupBtn.classList.add('active');
-        hangupBtn.innerHTML = '<i class="fas fa-lock"></i>';
-    } catch(e) { 
-        statusEl.textContent = "Micro/caméra inaccessible"; 
-        console.error(e);
-    }
+    } catch(e) { statusEl.textContent = "Micro inaccessible"; console.error(e); }
 });
-
-callRejectBtn.addEventListener('click', function() {
-    callPopup.classList.remove('open');
-    if (pendingCall) { pendingCall.call.close(); pendingCall = null; }
-});
-
+callRejectBtn.addEventListener('click', function() { callPopup.classList.remove('open'); if (pendingCall) { pendingCall.close(); pendingCall = null; } });
 function setupCallHandlers(call, withVideo) {
     call.on('stream', function(remoteStream) {
         remoteVideo.srcObject = remoteStream;
-        if (withVideo) {
-            videoPanel.style.display = 'block';
-            if (localStream) localVideo.srcObject = localStream;
-        }
+        if (withVideo) { videoPanel.style.display = 'block'; if (localStream) localVideo.srcObject = localStream; }
         statusEl.textContent = withVideo ? "Visio active" : "En communication";
     });
     call.on('close', function() { cleanupCall(); });
     call.on('error', function() { cleanupCall(); statusEl.textContent = "Erreur appel"; });
 }
-
-function hangupCurrentCall() {
-    if (currentCall) currentCall.close();
-    cleanupCall();
-}
-
+function hangupCurrentCall() { if (currentCall) currentCall.close(); cleanupCall(); }
 function cleanupCall() {
-    if (currentCall) {
-        currentCall = null;
-    }
-    remoteVideo.srcObject = null;
-    localVideo.srcObject = null;
+    if (currentCall) currentCall = null;
+    remoteVideo.srcObject = null; localVideo.srcObject = null;
     videoPanel.style.display = 'none';
-    // On ne ferme pas le stream s'il est utilisé par le talkie (piste audio)
-    if (localStream && !localStream.getAudioTracks().length) {
-        localStream.getTracks().forEach(t => t.stop());
-        localStream = null;
-    }
-    // Réactiver les boutons d'appel
-    callAudioBtn.classList.remove('disabled');
-    callVideoBtn.classList.remove('disabled');
-    // Désactiver le bouton A/V
-    hangupBtn.classList.add('disabled');
-    hangupBtn.classList.remove('active');
-    hangupBtn.innerHTML = 'A/V';
+    if (localStream && !localStream.getAudioTracks().length) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
     statusEl.textContent = connections.length ? connections.length + " connecte(s)" : "Seul";
 }
-
-// Bouton A/V : raccrocher
-hangupBtn.addEventListener('click', function() {
-    if (currentCall) hangupCurrentCall();
-});
-
-// Boutons d'appel
-callAudioBtn.addEventListener('click', function() { startCall(false); });
-callVideoBtn.addEventListener('click', function() { startCall(true); });
+// Les boutons appel/vidéo servent à raccrocher si un appel est actif, sinon à lancer
+callAudioBtn.addEventListener('click', function() { if (currentCall) hangupCurrentCall(); else startCall(false); });
+callVideoBtn.addEventListener('click', function() { if (currentCall) hangupCurrentCall(); else startCall(true); });
 
 // ===================== SMS =====================
 function sendTextMessage(content) {
@@ -708,29 +526,19 @@ function sendTextMessage(content) {
     addMessageToChat(content, myId.substring(0,10), true);
     playSmsSent();
     var payload = { type:'text', text:content, senderId:myId, timestamp:Date.now() };
-    if (isHost) { broadcast(payload); }
-    else if (connections[0] && connections[0].open) { connections[0].send(payload); }
+    if (isHost) broadcast(payload);
+    else if (connections[0] && connections[0].open) connections[0].send(payload);
 }
-
-function handleSendSms() {
-    var msg = smsInput.value.trim();
-    if (msg) { sendTextMessage(msg); smsInput.value = ""; }
-}
+function handleSendSms() { var msg = smsInput.value.trim(); if (msg) { sendTextMessage(msg); smsInput.value = ""; } }
 sendSmsBtn.addEventListener('click', handleSendSms);
 smsInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') { e.preventDefault(); handleSendSms(); } });
-
-// ===================== PHOTO / VIDEO =====================
 mediaPickerBtn.addEventListener('click', function() { fileInput.click(); });
-
 fileInput.addEventListener('change', function() {
     var file = fileInput.files[0];
     if (!file) return;
     if (connections.length === 0) { addMessageToChat("Personne connectee", "Systeme"); return; }
     var MAX_SIZE = 5 * 1024 * 1024;
-    if (file.size > MAX_SIZE) {
-        addMessageToChat("Fichier trop lourd (max 5 Mo)", "Systeme", true);
-        fileInput.value = ''; return;
-    }
+    if (file.size > MAX_SIZE) { addMessageToChat("Fichier trop lourd (max 5 Mo)", "Systeme", true); fileInput.value = ''; return; }
     var reader = new FileReader();
     reader.onload = function(e) {
         var dataUrl = e.target.result;
@@ -738,20 +546,16 @@ fileInput.addEventListener('change', function() {
         addMessageToChat(dataUrl, myId.substring(0,10), true, type);
         playSmsSent();
         var payload = { type:type, dataUrl:dataUrl, senderId:myId, timestamp:Date.now() };
-        if (isHost) { broadcast(payload); }
-        else if (connections[0] && connections[0].open) { connections[0].send(payload); }
+        if (isHost) broadcast(payload);
+        else if (connections[0] && connections[0].open) connections[0].send(payload);
     };
     reader.readAsDataURL(file);
     fileInput.value = '';
 });
 
-// ===================== NETTOYAGE =====================
 window.joinRoom = joinRoom;
 window.openLightbox = openLightbox;
-window.addEventListener('beforeunload', function() {
-    if (localStream) localStream.getTracks().forEach(function(t){ t.stop(); });
-    if (peer) peer.destroy();
-});
+window.addEventListener('beforeunload', function() { if (localStream) localStream.getTracks().forEach(t => t.stop()); if (peer) peer.destroy(); });
 </script>
 </body>
 </html>
